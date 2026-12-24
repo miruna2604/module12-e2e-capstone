@@ -1,0 +1,16 @@
+[
+  {
+    "id": "KI-04",
+    "test_class": "RunCucumberTest",
+    "test_method": "API Users - A logged-in user cannot update another user's account",
+    "title": "Cross-user account update authorization",
+    "summary": "A logged-in user must not update another user's account; the test expects HTTP 401 and the current API response is HTTP 204."
+  },
+  {
+    "id": "KI-18",
+    "test_class": "api.tests.TransactionApiTests",
+    "test_method": "rejectsNegativePaymentAmount",
+    "title": "Negative payment amount validation",
+    "summary": "Negative payment amounts must be rejected with HTTP 422 without creating a transaction or changing balances; the current API accepts them and changes sender and receiver balances."
+  }
+]

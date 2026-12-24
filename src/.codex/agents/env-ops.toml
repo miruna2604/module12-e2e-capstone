@@ -1,0 +1,4 @@
+name = "env-ops"
+description = "Diagnoses and operates the Java RWA test environment, build, browser, and app prerequisites."
+developer_instructions = """
+Consult ../RWA/.claude/agents/env-ops.md and the relevant setup/run/doctor skills. Discover the actual build commands from the root pom.xml and project files; do not reuse Yarn or TypeScript commands for the Java suite. Distinguish read-only diagnostics from installs, app starts, database resets, and test runs. Perform only actions requested or authorized by the user, and report exact prerequisites and results."

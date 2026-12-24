@@ -1,0 +1,67 @@
+workflow:
+  rules:
+    # Merge request pipelines, and branch pipelines only when no merge request is open (avoids duplicates)
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUEST
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+stages:
+  - test
+  - report
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+automated-tests:
+  stage: test
+  # Built from the Containerfile; it must exist on the runner host (pull_policy = if-not-present)
+  image: localhost/rwa-tests:latest
+  tags:
+    - podman
+    - java25
+  timeout: 45m
+  interruptible: true
+  cache:
+    key:
+      files:
+        - pom.xml
+        - RWA/package-lock.json
+    paths:
+      - .m2/repository/
+      - .npm/
+  script:
+    - bash ci/run-tests.sh
+  artifacts:
+    when: always
+    expire_in: 3 days
+    paths:
+      - target/allure-report/
+      - target/surefire-reports/TEST-*.xml
+      - target/test-artifacts/
+      - target/cucumber/
+      - target/app.log
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+# Publishes the Allure report of the latest run on the default branch with GitLab Pages.
+# Runs even when tests fail, so a failing run can be inspected too.
+pages:
+  stage: report
+  image: alpine:latest
+  tags:
+    - podman
+    - java25
+  needs:
+    - job: automated-tests
+      artifacts: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: always
+  script:
+    - mkdir -p public
+    - cp -r target/allure-report/. public/
+  artifacts:
+    paths:
+      - public
